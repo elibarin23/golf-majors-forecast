@@ -1,0 +1,458 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+  .gm { display: flex; flex-direction: column; gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+  .gm h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0 0 var(--cds-gap-sm); }
+  .gm h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
+  .gm-sub { color: var(--color-fg-muted); font-size: var(--cds-font-size-body); margin: 0 0 var(--cds-gap-md); max-width: 68ch; }
+  .gm-lede { font-size: var(--cds-font-size-heading); margin: 0; max-width: 62ch; line-height: 1.4; }
+  .gm-meta { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: var(--cds-gap-sm) 0 0; }
+  .gm-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+  .gm-grid4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--cds-gap-md); }
+  .gm-grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--cds-gap-md); margin-bottom: var(--cds-gap-md); }
+  .gm-major { display: flex; flex-direction: column; gap: 2px; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+  .gm-major[aria-pressed="true"] { outline: 2px solid var(--color-fg); outline-offset: -2px; }
+  .gm-major:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+  .gm-major .gm-mname { font-weight: var(--cds-font-weight-medium); font-size: var(--cds-font-size-body); }
+  .gm-cap { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .gm-big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; line-height: 1.15; margin-top: var(--cds-gap-sm); }
+  .gm-fav { font-size: var(--cds-font-size-body); }
+  .gm-seg { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs); margin: 0 0 var(--cds-gap-md); }
+  .gm-seg button { font: inherit; font-size: var(--cds-font-size-caption); padding: 4px 10px; border-radius: 999px; border: 1px solid var(--color-border-line); background: var(--color-bg); color: var(--color-fg); cursor: pointer; }
+  .gm-seg button[aria-pressed="true"] { background: var(--color-fg); color: var(--color-bg); border-color: var(--color-fg); }
+  .gm-seg button:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+  .gm-chart { position: relative; width: 100%; min-height: 200px; }
+  .gm-chart svg { display: block; width: 100%; overflow: visible; }
+  .gm-chart text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+  .gm-chart .gm-strong { fill: var(--color-fg); }
+  .gm-tip { position: absolute; pointer-events: none; z-index: 5; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: 8px 10px; font-size: var(--cds-font-size-caption); line-height: 1.45; white-space: nowrap; color: var(--color-fg); }
+  .gm-tip .gm-tk { color: var(--cds-text-secondary); }
+  .gm-tip b { font-weight: var(--cds-font-weight-medium); }
+  .gm-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm) var(--cds-gap-md); margin: 0 0 var(--cds-gap-sm); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); align-items: center; }
+  .gm-legend button { font: inherit; color: var(--color-fg); background: none; border: 0; padding: 2px 0; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .gm-legend button[aria-pressed="true"] { text-decoration: underline; text-underline-offset: 3px; }
+  .gm-legend button:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; border-radius: 2px; }
+  .gm-sw { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .gm-sw-line { width: 14px; height: 2px; border-radius: 0; background: var(--cds-chart-reference); }
+  .gm-tablewrap { overflow-x: auto; }
+  .gm-table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+  .gm-table th, .gm-table td { padding: 6px 8px; border-bottom: 1px solid var(--color-border-line); text-align: right; white-space: nowrap; }
+  .gm-table th { color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); }
+  .gm-table th:nth-child(-n+2), .gm-table td:nth-child(-n+2) { text-align: left; }
+  .gm-table tbody tr:last-child td { border-bottom: 0; }
+  .gm details summary { cursor: pointer; font-weight: var(--cds-font-weight-medium); }
+  .gm details p, .gm details li { color: var(--color-fg-muted); font-size: var(--cds-font-size-body); max-width: 72ch; line-height: 1.5; }
+  .gm-pos { color: var(--color-ok); }
+</style>
+
+<div class="gm" data-read lang="en">
+  <header id="overview">
+    <h1>Who wins the 2027 golf majors?</h1>
+    <p class="gm-lede"><span data-draw="lede-fav" data-source="majors" data-field="favorite" data-where="major=Masters" class="dash-skeleton">—</span> is the favorite at the Masters with a <span data-draw="lede-pct" data-source="majors" data-field="favorite_win" data-where="major=Masters" class="dash-skeleton">—</span> chance to win. In tests on 24 past majors, the model gave eventual winners <span data-draw="lede-mult" data-source="odds_multiple" class="dash-skeleton">—</span> better odds than picking a player at random.</p>
+    <p class="gm-meta">Based on every round played on the PGA Tour, LIV Golf and DP World Tour since 2019, with 50,000 simulations of each major. Even the best golfer in the world usually loses a major, so these are odds, not picks.</p>
+  </header>
+
+  <section id="majors" aria-label="The four majors">
+    <div class="gm-grid4">
+      <button type="button" class="gm-card gm-major" data-major="Masters" aria-pressed="true" id="card-masters" data-embeddable>
+        <span class="gm-mname">Masters</span>
+        <span class="gm-cap">Augusta National · Apr 8–11</span>
+        <span class="gm-big" data-draw="card-pct" data-major="Masters" data-source="majors" data-field="favorite_win" data-where="major=Masters">—</span>
+        <span class="gm-fav" data-draw="card-fav" data-major="Masters" data-source="majors" data-field="favorite" data-where="major=Masters">—</span>
+      </button>
+      <button type="button" class="gm-card gm-major" data-major="PGA Championship" aria-pressed="false" id="card-pga" data-embeddable>
+        <span class="gm-mname">PGA Championship</span>
+        <span class="gm-cap">PGA Frisco, Texas · May 20–23</span>
+        <span class="gm-big" data-draw="card-pct" data-major="PGA Championship" data-source="majors" data-field="favorite_win" data-where="major=PGA Championship">—</span>
+        <span class="gm-fav" data-draw="card-fav" data-major="PGA Championship" data-source="majors" data-field="favorite" data-where="major=PGA Championship">—</span>
+      </button>
+      <button type="button" class="gm-card gm-major" data-major="U.S. Open" aria-pressed="false" id="card-usopen" data-embeddable>
+        <span class="gm-mname">U.S. Open</span>
+        <span class="gm-cap">Pebble Beach · Jun 17–20</span>
+        <span class="gm-big" data-draw="card-pct" data-major="U.S. Open" data-source="majors" data-field="favorite_win" data-where="major=U.S. Open">—</span>
+        <span class="gm-fav" data-draw="card-fav" data-major="U.S. Open" data-source="majors" data-field="favorite" data-where="major=U.S. Open">—</span>
+      </button>
+      <button type="button" class="gm-card gm-major" data-major="The Open" aria-pressed="false" id="card-open" data-embeddable>
+        <span class="gm-mname">The Open</span>
+        <span class="gm-cap">Old Course, St Andrews · July</span>
+        <span class="gm-big" data-draw="card-pct" data-major="The Open" data-source="majors" data-field="favorite_win" data-where="major=The Open">—</span>
+        <span class="gm-fav" data-draw="card-fav" data-major="The Open" data-source="majors" data-field="favorite" data-where="major=The Open">—</span>
+      </button>
+    </div>
+    <p class="gm-meta">Each card shows the favorite's chance to win. Select a card to see that major's full odds below.</p>
+  </section>
+
+  <section id="odds" class="gm-card" data-embeddable>
+    <h2>Chance to win: top 15 at the <span data-draw="sel-major">—</span></h2>
+    <p class="gm-sub">Share of 50,000 simulated tournaments each player won. Hover over a bar for top-5, top-10 and made-cut odds.</p>
+    <div class="gm-seg" role="group" aria-label="Choose a major">
+      <button type="button" data-major="Masters" aria-pressed="true">Masters</button>
+      <button type="button" data-major="PGA Championship" aria-pressed="false">PGA Championship</button>
+      <button type="button" data-major="U.S. Open" aria-pressed="false">U.S. Open</button>
+      <button type="button" data-major="The Open" aria-pressed="false">The Open</button>
+    </div>
+    <div class="gm-chart dash-skeleton" data-draw="win-bars" data-source="forecast" style="min-height: 420px"></div>
+  </section>
+
+  <section id="odds-table" class="gm-card" data-embeddable>
+    <h2>Full odds, top 25</h2>
+    <p class="gm-sub"><b>Course fit</b> is how many strokes per round a player has beaten his own rating at this course in the past. It is kept small on purpose, because in testing course history helped only a little.</p>
+    <div class="gm-tablewrap">
+      <table class="gm-table" data-source="forecast" data-row-key="major,rank">
+        <thead><tr>
+          <th data-field="rank">#</th><th data-field="player">Player</th><th data-field="tour">Tour</th>
+          <th data-field="win">Win</th><th data-field="top5">Top 5</th><th data-field="top10">Top 10</th>
+          <th data-field="make_cut">Make cut</th><th data-field="skill">Skill</th><th data-field="fit">Course fit</th>
+        </tr></thead>
+        <tbody data-draw="forecast-table"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="backtest" class="gm-card" data-embeddable>
+    <h2>Would it have worked? Testing on 2021–2026 majors</h2>
+    <p class="gm-sub">For each past major, the model was rerun using only data from 150 days before it, about the same gap as between now and the 2027 majors. Here is how much chance it gave the player who actually won.</p>
+    <div class="gm-grid3">
+      <div class="gm-card">
+        <div class="gm-cap">Winners ranked in the model's top 10</div>
+        <div class="gm-big"><span data-draw="bt-top10" data-source="backtest_summary" data-field="winners_in_top10" data-row="0">—</span> of <span data-draw="bt-n" data-source="backtest_summary" data-field="majors" data-row="0">—</span></div>
+      </div>
+      <div class="gm-card">
+        <div class="gm-cap">Average chance given to the eventual winner</div>
+        <div class="gm-big" data-draw="bt-prob" data-source="backtest_summary" data-field="avg_winner_prob" data-row="0">—</div>
+        <div class="gm-cap">vs <span data-draw="bt-eq" data-source="backtest_summary" data-field="avg_equal_odds" data-row="0">—</span> if every player had equal odds</div>
+      </div>
+      <div class="gm-card">
+        <div class="gm-cap">Better than picking at random</div>
+        <div class="gm-big" data-draw="bt-mult" data-source="odds_multiple">—</div>
+        <div class="gm-cap">Median winner's pre-tournament rank: #<span data-draw="bt-med" data-source="backtest_summary" data-field="median_winner_rank" data-row="0">—</span></div>
+      </div>
+    </div>
+    <div class="gm-legend">
+      <span><span class="gm-sw gm-sw-model"></span> Model's chance for the eventual winner</span>
+      <span><span class="gm-sw gm-sw-line"></span> Chance if every player were equal</span>
+    </div>
+    <div class="gm-chart dash-skeleton" data-draw="bt-chart" data-source="backtest" style="min-height: 300px"></div>
+    <p class="gm-meta">The y-axis uses a log scale. The model misses longshots like Wyndham Clark and J.J. Spaun. That's normal: golf is random, and the honest goal is good odds, not perfect picks.</p>
+  </section>
+
+  <section id="form" class="gm-card" data-embeddable>
+    <h2>How today's top six have rated since 2022</h2>
+    <p class="gm-sub">Skill is how many strokes per round a player beats an average tour player by, adjusted for how hard each course played that day. Rated at the start of each quarter.</p>
+    <div class="gm-legend" data-draw="traj-legend" data-source="trajectory"></div>
+    <div class="gm-chart dash-skeleton" data-draw="traj-chart" data-source="trajectory" style="min-height: 300px"></div>
+  </section>
+
+  <section id="ratings" class="gm-card" data-embeddable>
+    <h2>Current player ratings, top 25</h2>
+    <p class="gm-sub"><b>Consistency</b> is how much a player's score swings from round to round (lower is steadier). Streaky players win more often than their skill alone suggests, because they have more great weeks.</p>
+    <div class="gm-tablewrap">
+      <table class="gm-table" data-source="ratings" data-row-key="player">
+        <thead><tr>
+          <th>#</th><th data-field="player">Player</th><th data-field="tour">Tour</th>
+          <th data-field="skill">Skill (strokes/round)</th><th data-field="sd">Consistency (± strokes)</th><th data-field="rounds_12m">Rounds, last 12 months</th>
+        </tr></thead>
+        <tbody data-draw="ratings-table"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <details id="method" class="gm-card">
+    <summary>How the model works</summary>
+    <ol>
+      <li><b>Data.</b> Every round on the PGA Tour, LIV Golf and DP World Tour from 2019 to 2026, pulled from ESPN's public scoreboards. Team events and playoff holes are removed, and majors listed in two tours' feeds are counted once.</li>
+      <li><b>Skill ratings.</b> Each round is modeled as how hard the course played that day minus the player's skill. Because LIV, PGA Tour and DP World players meet at the majors, the model can compare players across tours. Recent rounds count more: a round from a year ago counts half as much as one from today.</li>
+      <li><b>Course fit.</b> Players who have historically beaten their rating at Augusta, Pebble Beach (Pebble Beach Pro-Am, 2019 U.S. Open) or St Andrews (Dunhill Links, 2022 Open) get a small boost. PGA Frisco has never hosted a major, so it gets none.</li>
+      <li><b>Simulation.</b> Each major is played 50,000 times. Every player gets a random "form this week" plus round-to-round noise based on his own consistency. The cut and a playoff are included.</li>
+      <li><b>Fields.</b> The 2027 fields aren't set yet, so the model uses the top 90 active players for the Masters (its field is smaller) and the top 156 for the other majors. Longshots outside these fields barely change the favorites' odds.</li>
+      <li><b>Tuning.</b> Settings were chosen by testing on past majors. For a forecast months ahead, a one-year memory of form works best. Recent form matters more the week of the tournament, but hot streaks fade over a few months.</li>
+    </ol>
+  </details>
+</div>
+
+<script>
+  window.gm = window.gm || {};
+  gm.major = gm.major || 'Masters';
+  gm.pct = (v) => (v == null || isNaN(v)) ? '—' : (v >= 0.1 ? d3.format('.1%')(v) : d3.format('.1%')(v));
+  gm.ready = (el, status) => { if (status !== 'loading') el.classList.remove('dash-skeleton'); };
+  gm.num = (v) => +v;
+  gm.tip = (wrap) => {
+    const t = document.createElement('div');
+    t.className = 'gm-tip';
+    t.hidden = true;
+    wrap.appendChild(t);
+    return {
+      show(lines, x, y) {
+        t.replaceChildren();
+        lines.forEach(([k, v], i) => {
+          const row = document.createElement('div');
+          if (i === 0) { const b = document.createElement('b'); b.textContent = k; row.appendChild(b); }
+          else { const s = document.createElement('span'); s.className = 'gm-tk'; s.textContent = k + ' '; row.appendChild(s); row.appendChild(document.createTextNode(v)); }
+          t.appendChild(row);
+        });
+        t.hidden = false;
+        const W = wrap.clientWidth, tw = t.offsetWidth, th = t.offsetHeight;
+        let left = x + 14; if (left + tw > W) left = Math.max(0, x - tw - 14);
+        t.style.left = left + 'px';
+        t.style.top = Math.max(0, y - th / 2) + 'px';
+      },
+      hide() { t.hidden = true; },
+    };
+  };
+  // A rounded end on the value side only, anchored at the baseline
+  gm.hbar = (x0, y, w, h, r) => {
+    r = Math.min(r, w, h / 2);
+    if (w <= 0) return '';
+    return `M${x0},${y}H${x0 + w - r}Q${x0 + w},${y} ${x0 + w},${y + r}V${y + h - r}Q${x0 + w},${y + h} ${x0 + w - r},${y + h}H${x0}Z`;
+  };
+
+  dash.calc('odds_multiple', {
+    inputs: ['backtest_summary'],
+    title: 'Model vs random picks',
+    description: 'Average chance the model gave eventual winners, divided by their chance if every player in the field had equal odds.',
+    fn: (summary) => summary.length ? Math.round((+summary[0].avg_winner_prob / +summary[0].avg_equal_odds) * 10) / 10 : null,
+  });
+
+  // Swatch colors for the static legend
+  document.querySelectorAll('.gm-sw-model').forEach((e) => { e.style.background = dash.colors[0]; });
+
+  // Major selection: cards and segmented buttons both pick the major
+  gm.setMajor = (m) => {
+    gm.major = m;
+    document.querySelectorAll('.gm [data-major][aria-pressed]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.major === m)));
+    ['sel-major', 'win-bars', 'forecast-table'].forEach((n) => dash.draw(n));
+  };
+  document.querySelectorAll('.gm button[data-major]').forEach((b) => b.addEventListener('click', () => gm.setMajor(b.dataset.major)));
+</script>
+
+<script>
+  const majorRow = (m) => { const r = dash.data('majors'); return r.status === 'ok' ? r.data.find((d) => d.major === m) : null; };
+
+  dash.draw('lede-fav', (el) => { const r = dash.data('majors'); gm.ready(el, r.status); const row = majorRow('Masters'); el.textContent = row ? row.favorite : '—'; });
+  dash.draw('lede-pct', (el) => { const r = dash.data('majors'); gm.ready(el, r.status); const row = majorRow('Masters'); el.textContent = row ? gm.pct(+row.favorite_win) : '—'; });
+  dash.draw('lede-mult', (el) => { const r = dash.data('odds_multiple'); gm.ready(el, r.status); el.textContent = r.status === 'ok' && r.data != null ? r.data + '×' : '—'; });
+  dash.draw('card-pct', (el) => { const row = majorRow(el.dataset.major); el.textContent = row ? gm.pct(+row.favorite_win) : '—'; });
+  dash.draw('card-fav', (el) => { const row = majorRow(el.dataset.major); el.textContent = row ? row.favorite : '—'; });
+  dash.draw('sel-major', (el) => { el.textContent = gm.major; });
+
+  const bt = (field, fmt) => (el) => {
+    const r = dash.data('backtest_summary'); gm.ready(el, r.status);
+    el.textContent = r.status === 'ok' && r.data.length ? fmt(r.data[0][field]) : '—';
+  };
+  dash.draw('bt-top10', bt('winners_in_top10', (v) => String(+v)));
+  dash.draw('bt-n', bt('majors', (v) => String(+v)));
+  dash.draw('bt-prob', bt('avg_winner_prob', (v) => gm.pct(+v)));
+  dash.draw('bt-eq', bt('avg_equal_odds', (v) => gm.pct(+v)));
+  dash.draw('bt-med', bt('median_winner_rank', (v) => d3.format('d')(+v)));
+  dash.draw('bt-mult', (el) => { const r = dash.data('odds_multiple'); el.textContent = r.status === 'ok' && r.data != null ? r.data + '×' : '—'; });
+</script>
+
+<script>
+  // Win probability bars for the selected major
+  dash.draw('win-bars', (el) => {
+    const r = dash.data('forecast');
+    gm.ready(el, r.status);
+    el.replaceChildren();
+    if (r.status === 'error') { el.textContent = 'The forecast could not be loaded.'; return; }
+    if (r.status !== 'ok') { el.textContent = '—'; return; }
+    const rows = r.data.filter((d) => d.major === gm.major).sort((a, b) => +a.rank - +b.rank).slice(0, 15);
+    if (!rows.length) { el.textContent = 'No forecast for this major.'; return; }
+
+    const W = el.clientWidth || 600, rowH = 26, barH = 14, top = 4;
+    const H = top + rows.length * rowH + 6;
+    const svg = d3.select(el).append('svg').attr('height', H).attr('role', 'img')
+      .attr('aria-label', `Chance to win the ${gm.major}: ${rows.slice(0, 3).map((d) => `${d.player} ${gm.pct(+d.win)}`).join(', ')}, and others`);
+
+    const names = svg.append('g').selectAll('text').data(rows).join('text')
+      .attr('class', 'gm-strong').attr('y', (d, i) => top + i * rowH + rowH / 2).attr('dy', '0.35em')
+      .text((d) => d.player);
+    const labelW = d3.max(names.nodes(), (n) => n.getComputedTextLength()) || 120;
+    names.attr('x', labelW);
+    names.attr('text-anchor', 'end');
+    const x0 = labelW + 10, valW = 44;
+    const x = d3.scaleLinear().domain([0, d3.max(rows, (d) => +d.win) || 0.1]).range([0, Math.max(40, W - x0 - valW)]);
+
+    svg.append('line').attr('x1', x0).attr('x2', x0).attr('y1', 0).attr('y2', H - 4).style('stroke', 'var(--cds-chart-axis)');
+    svg.append('g').selectAll('path').data(rows).join('path')
+      .attr('d', (d, i) => gm.hbar(x0, top + i * rowH + (rowH - barH) / 2, x(+d.win), barH, 4))
+      .style('fill', dash.colors[0]);
+    svg.append('g').selectAll('text').data(rows).join('text')
+      .attr('x', (d) => x0 + x(+d.win) + 6).attr('y', (d, i) => top + i * rowH + rowH / 2).attr('dy', '0.35em')
+      .text((d) => gm.pct(+d.win));
+
+    const tip = gm.tip(el);
+    svg.append('g').selectAll('rect').data(rows).join('rect')
+      .attr('x', 0).attr('width', W).attr('y', (d, i) => top + i * rowH).attr('height', rowH)
+      .style('fill', 'transparent')
+      .on('mousemove', (ev, d) => {
+        const [mx, my] = d3.pointer(ev, el);
+        tip.show([[d.player], ['Tour', d.tour], ['Win', gm.pct(+d.win)], ['Top 5', gm.pct(+d.top5)],
+                  ['Top 10', gm.pct(+d.top10)], ['Make cut', gm.pct(+d.make_cut)],
+                  ['Skill', d3.format('+.2f')(+d.skill) + ' strokes/round'], ['Course fit', d3.format('+.2f')(+d.fit)]], mx, my);
+      })
+      .on('mouseleave', () => tip.hide());
+  });
+
+  dash.draw('forecast-table', (tb) => {
+    const r = dash.data('forecast');
+    tb.replaceChildren();
+    if (r.status !== 'ok') {
+      const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 9;
+      td.textContent = r.status === 'error' ? 'The forecast could not be loaded.' : '—';
+      return;
+    }
+    r.data.filter((d) => d.major === gm.major).sort((a, b) => +a.rank - +b.rank).forEach((d) => {
+      const tr = tb.insertRow();
+      tr.dataset.key = encodeURIComponent(d.major) + ',' + encodeURIComponent(d.rank);
+      [String(d.rank), d.player, d.tour, gm.pct(+d.win), gm.pct(+d.top5), gm.pct(+d.top10), gm.pct(+d.make_cut),
+       d3.format('+.2f')(+d.skill), d3.format('+.2f')(+d.fit)].forEach((v) => { tr.insertCell().textContent = v; });
+    });
+  });
+
+  dash.draw('ratings-table', (tb) => {
+    const r = dash.data('ratings');
+    tb.replaceChildren();
+    if (r.status !== 'ok') {
+      const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 6;
+      td.textContent = r.status === 'error' ? 'The ratings could not be loaded.' : '—';
+      return;
+    }
+    r.data.slice(0, 25).forEach((d, i) => {
+      const tr = tb.insertRow();
+      [String(i + 1), d.player, d.tour, d3.format('+.2f')(+d.skill), d3.format('.2f')(+d.sd), String(d.rounds_12m)]
+        .forEach((v) => { tr.insertCell().textContent = v; });
+    });
+  });
+</script>
+
+<script>
+  // Backtest: chance the model gave each past major's winner, log scale
+  dash.draw('bt-chart', (el) => {
+    const r = dash.data('backtest');
+    gm.ready(el, r.status);
+    el.replaceChildren();
+    if (r.status === 'error') { el.textContent = 'The backtest could not be loaded.'; return; }
+    if (r.status !== 'ok' || !r.data.length) { el.textContent = '—'; return; }
+    const rows = r.data.slice().sort((a, b) => d3.ascending(a.date, b.date));
+    const W = el.clientWidth || 600, H = 280, m = { t: 10, r: 10, b: 28, l: 44 };
+    const svg = d3.select(el).append('svg').attr('height', H).attr('role', 'img')
+      .attr('aria-label', 'Chance the model gave each 2021 to 2026 major winner beforehand, compared with equal odds. Most winners got more than equal odds.');
+    const x = d3.scalePoint().domain(rows.map((d) => d.date)).range([m.l + 8, W - m.r - 8]);
+    const y = d3.scaleLog().domain([0.002, 0.2]).range([H - m.b, m.t]).clamp(true);
+    const ticks = [0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2];
+    svg.append('g').selectAll('line').data(ticks).join('line')
+      .attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y).style('stroke', 'var(--cds-chart-grid)');
+    svg.append('g').selectAll('text').data(ticks).join('text')
+      .attr('x', m.l - 6).attr('y', y).attr('dy', '0.35em').attr('text-anchor', 'end')
+      .text((v) => d3.format(v < 0.01 ? '.1%' : '.0%')(v));
+    const firstOfYear = rows.filter((d, i) => i === 0 || d.year !== rows[i - 1].year);
+    svg.append('g').selectAll('text').data(firstOfYear).join('text')
+      .attr('x', (d) => x(d.date)).attr('y', H - 8).attr('text-anchor', 'middle').text((d) => d.year);
+    svg.append('g').selectAll('line').data(rows).join('line')
+      .attr('x1', (d) => x(d.date) - 6).attr('x2', (d) => x(d.date) + 6)
+      .attr('y1', (d) => y(+d.equal_odds)).attr('y2', (d) => y(+d.equal_odds))
+      .style('stroke', 'var(--cds-chart-reference)').style('stroke-width', 2);
+    svg.append('g').selectAll('circle').data(rows).join('circle')
+      .attr('cx', (d) => x(d.date)).attr('cy', (d) => y(+d.winner_prob)).attr('r', 5)
+      .style('fill', dash.colors[0]).style('stroke', 'var(--color-panel)').style('stroke-width', 2);
+
+    const tip = gm.tip(el);
+    const step = rows.length > 1 ? x(rows[1].date) - x(rows[0].date) : 20;
+    svg.append('g').selectAll('rect').data(rows).join('rect')
+      .attr('x', (d) => x(d.date) - step / 2).attr('width', step).attr('y', m.t).attr('height', H - m.t - m.b)
+      .style('fill', 'transparent')
+      .on('mousemove', (ev, d) => {
+        const [mx, my] = d3.pointer(ev, el);
+        tip.show([[`${d.year} ${d.major}`], ['Winner', d.winner], ['Model gave', `${gm.pct(+d.winner_prob)} (#${d.winner_rank} of ${d.field_size})`],
+                  ['Equal odds', gm.pct(+d.equal_odds)], ['Favorite', `${d.favorite} ${gm.pct(+d.favorite_prob)}`]], mx, my);
+      })
+      .on('mouseleave', () => tip.hide());
+  });
+</script>
+
+<script>
+  // Skill over time with a highlightable legend
+  gm.traj = gm.traj || { picked: new Set(), hover: null };
+  gm.trajPlayers = () => {
+    const r = dash.data('trajectory');
+    return r.status === 'ok' ? Array.from(new Set(r.data.map((d) => d.player))) : [];
+  };
+  gm.trajApply = () => {
+    const t = gm.traj;
+    const active = new Set(t.picked); if (t.hover) active.add(t.hover);
+    document.querySelectorAll('.gm [data-traj-line]').forEach((p) => {
+      const on = !active.size || active.has(p.dataset.trajLine);
+      p.style.opacity = on ? 1 : 0.2;
+      p.style.strokeWidth = active.size && active.has(p.dataset.trajLine) ? 3 : 2;
+    });
+  };
+
+  dash.draw('traj-legend', (el) => {
+    el.replaceChildren();
+    const players = gm.trajPlayers();
+    players.forEach((p, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(gm.traj.picked.has(p)));
+      const sw = document.createElement('span'); sw.className = 'gm-sw'; sw.style.background = dash.colors[i % dash.colors.length];
+      b.appendChild(sw); b.appendChild(document.createTextNode(p));
+      b.addEventListener('mouseenter', (ev) => { if (ev.pointerType !== 'touch') { gm.traj.hover = p; gm.trajApply(); } });
+      b.addEventListener('mouseleave', () => { gm.traj.hover = null; gm.trajApply(); });
+      b.addEventListener('focus', () => { if (b.matches(':focus-visible')) { gm.traj.hover = p; gm.trajApply(); } });
+      b.addEventListener('blur', () => { gm.traj.hover = null; gm.trajApply(); });
+      b.addEventListener('click', () => {
+        gm.traj.picked.has(p) ? gm.traj.picked.delete(p) : gm.traj.picked.add(p);
+        b.setAttribute('aria-pressed', String(gm.traj.picked.has(p)));
+        gm.trajApply();
+      });
+      el.appendChild(b);
+    });
+  });
+
+  dash.draw('traj-chart', (el) => {
+    const r = dash.data('trajectory');
+    gm.ready(el, r.status);
+    el.replaceChildren();
+    if (r.status === 'error') { el.textContent = 'The ratings history could not be loaded.'; return; }
+    if (r.status !== 'ok' || !r.data.length) { el.textContent = '—'; return; }
+    const players = gm.trajPlayers();
+    const parse = d3.utcParse('%Y-%m-%d');
+    const rows = r.data.map((d) => ({ ...d, t: parse(d.date), v: +d.skill }));
+    const dates = Array.from(new Set(rows.map((d) => +d.t))).sort((a, b) => a - b).map((t) => new Date(t));
+    const W = el.clientWidth || 600, H = 280, m = { t: 10, r: 12, b: 26, l: 36 };
+    const svg = d3.select(el).append('svg').attr('height', H).attr('role', 'img')
+      .attr('aria-label', `Skill ratings over time for ${players.join(', ')}`);
+    const x = d3.scaleUtc().domain(d3.extent(dates)).range([m.l, W - m.r]);
+    const y = d3.scaleLinear().domain([Math.min(0, d3.min(rows, (d) => d.v)), d3.max(rows, (d) => d.v)]).nice().range([H - m.b, m.t]);
+    const yt = y.ticks(5);
+    svg.append('g').selectAll('line').data(yt).join('line')
+      .attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y).style('stroke', 'var(--cds-chart-grid)');
+    svg.append('g').selectAll('text').data(yt).join('text')
+      .attr('x', m.l - 6).attr('y', y).attr('dy', '0.35em').attr('text-anchor', 'end').text((v) => d3.format('+.1f')(v));
+    const xt = x.ticks(d3.utcYear.every(1));
+    svg.append('g').selectAll('text').data(xt).join('text')
+      .attr('x', x).attr('y', H - 6).attr('text-anchor', 'middle').text(d3.utcFormat('%Y'));
+    const line = d3.line().x((d) => x(d.t)).y((d) => y(d.v));
+    players.forEach((p, i) => {
+      svg.append('path').datum(rows.filter((d) => d.player === p))
+        .attr('d', line).attr('data-traj-line', p)
+        .style('fill', 'none').style('stroke', dash.colors[i % dash.colors.length]).style('stroke-width', 2)
+        .style('stroke-linejoin', 'round');
+    });
+    gm.trajApply();
+
+    const tip = gm.tip(el);
+    const cross = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-axis)').style('opacity', 0);
+    svg.append('rect').attr('x', m.l).attr('width', W - m.l - m.r).attr('y', m.t).attr('height', H - m.t - m.b)
+      .style('fill', 'transparent')
+      .on('mousemove', (ev) => {
+        const [mx, my] = d3.pointer(ev, el);
+        const tx = x.invert(mx);
+        const near = dates.reduce((a, b) => Math.abs(b - tx) < Math.abs(a - tx) ? b : a);
+        cross.attr('x1', x(near)).attr('x2', x(near)).style('opacity', 1);
+        const at = rows.filter((d) => +d.t === +near).sort((a, b) => b.v - a.v);
+        tip.show([[d3.utcFormat('%b %Y')(near)], ...at.map((d) => [d.player, d3.format('+.2f')(d.v)])], mx, my);
+      })
+      .on('mouseleave', () => { tip.hide(); cross.style('opacity', 0); });
+  });
+</script>
